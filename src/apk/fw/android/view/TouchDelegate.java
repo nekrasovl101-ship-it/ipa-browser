@@ -1,0 +1,3 @@
+package android.view;
+import android.graphics.Rect;
+public class TouchDelegate { public static final int ABOVE = 1, BELOW = 2, TO_LEFT = 4, TO_RIGHT = 8; private final Rect r; private final View v; private boolean on; public TouchDelegate(Rect r, View v) { this.r = r; this.v = v; } public boolean onTouchEvent(MotionEvent e) { int a = e.getActionMasked(), x = (int) e.getX(), y = (int) e.getY(); boolean s = on; if (a == 0) s = on = r.contains(x, y); else if (a == 1 || a == 3) on = false; if (!s) return false; e.setLocation(v.getWidth() / 2f, v.getHeight() / 2f); return v.dispatchTouchEvent(e); } }

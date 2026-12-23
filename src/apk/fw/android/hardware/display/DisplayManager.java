@@ -1,0 +1,3 @@
+package android.hardware.display;
+import android.view.Display;
+public final class DisplayManager { public static final String DISPLAY_CATEGORY_PRESENTATION = "android.hardware.display.category.PRESENTATION"; public DisplayManager() { } public Display getDisplay(int i) { return i == 0 ? Display.D : null; } public Display[] getDisplays() { return new Display[] { Display.D }; } public Display[] getDisplays(String c) { return c == null ? getDisplays() : new Display[0]; } public void registerDisplayListener(DisplayListener l, android.os.Handler h) { } public void unregisterDisplayListener(DisplayListener l) { } public interface DisplayListener { void onDisplayAdded(int i); void onDisplayRemoved(int i); void onDisplayChanged(int i); } }

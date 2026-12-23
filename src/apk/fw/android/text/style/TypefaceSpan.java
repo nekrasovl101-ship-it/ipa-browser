@@ -1,0 +1,3 @@
+package android.text.style;
+import android.text.TextPaint; import android.graphics.Typeface;
+public class TypefaceSpan extends MetricAffectingSpan { private final String f; private final Typeface t; public TypefaceSpan(String f) { this.f = f; t = null; } public TypefaceSpan(Typeface t) { f = null; this.t = t; } public String getFamily() { return f; } public Typeface getTypeface() { return t; } public void updateDrawState(TextPaint p) { Typeface o = p.getTypeface(); p.setTypeface(t != null ? t : Typeface.create(f, o == null ? 0 : o.getStyle())); } public void updateMeasureState(TextPaint p) { updateDrawState(p); } }

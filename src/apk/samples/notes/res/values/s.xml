@@ -1,0 +1,8 @@
+<resources>
+  <string name="app">Заметки</string><string name="note">Заметка</string><string name="game">Шарики</string><string name="controls">Кнопки и списки</string>
+  <string name="title">Название</string><string name="text">Текст</string><string name="save">Сохранить</string><string name="empty">Заметок пока нет.\nНажмите «+», чтобы добавить.</string>
+  <plurals name="count"><item quantity="one">%d заметка</item><item quantity="few">%d заметки</item><item quantity="many">%d заметок</item><item quantity="other">%d заметки</item></plurals>
+  <string-array name="colors"><item>Красный</item><item>Зелёный</item><item>Синий</item><item>Жёлтый</item></string-array>
+  <color name="main">#3F51B5</color><color name="accent">#FF4081</color>
+  <style name="App" parent="@android:style/Theme.Material.Light.DarkActionBar"><item name="android:colorPrimary">@color/main</item><item name="android:colorPrimaryDark">#303F9F</item><item name="android:colorAccent">@color/accent</item></style>
+</resources>

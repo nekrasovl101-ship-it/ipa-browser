@@ -1,0 +1,3 @@
+core.dex.gz: class library of OpenJDK 17, GNU GPL version 2 with the Classpath Exception (https://openjdk.org/legal/gplv2+ce.html), source: https://github.com/openjdk/jdk17u. Changed and added classes: src/apk/core in this repository.
+stubs.dex.gz, res.zip: API signatures and resources of the Android Open Source Project, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+fw.dex.gz: written for this project (src/apk/fw).

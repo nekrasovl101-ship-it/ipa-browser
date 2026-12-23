@@ -1,0 +1,3 @@
+package android.net;
+
+public final class NetworkCapabilities { public static final int NET_CAPABILITY_INTERNET = 12, NET_CAPABILITY_VALIDATED = 16, NET_CAPABILITY_NOT_METERED = 11, TRANSPORT_CELLULAR = 0, TRANSPORT_WIFI = 1; public NetworkCapabilities() { } public NetworkCapabilities(NetworkCapabilities c) { } public boolean hasTransport(int t) { return t == 1; } public boolean hasCapability(int c) { return c >= 11 && c != 17 && c != 5; } public int getLinkDownstreamBandwidthKbps() { return 50000; } public int getLinkUpstreamBandwidthKbps() { return 20000; } public int getSignalStrength() { return -50; } public int[] getCapabilities() { return new int[] { 11, 12, 13, 14, 15, 16, 18, 19, 20, 21 }; } public TransportInfo getTransportInfo() { return null; } }

@@ -1,0 +1,3 @@
+package android.graphics;
+
+public class PorterDuffXfermode extends Xfermode { final int mode; public PorterDuffXfermode(PorterDuff.Mode m) { mode = m.ordinal(); } }

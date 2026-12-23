@@ -1,0 +1,3 @@
+package android.text.style;
+import android.graphics.*; import android.text.Layout;
+public class QuoteSpan implements LeadingMarginSpan { private final int c, s, g; public QuoteSpan() { this(0xff0000ff, 2, 2); } public QuoteSpan(int c) { this(c, 2, 2); } public QuoteSpan(int c, int s, int g) { this.c = c; this.s = s; this.g = g; } public int getColor() { return c; } public int getLeadingMargin(boolean f) { return s + g; } public void drawLeadingMargin(Canvas k, Paint p, int x, int d, int top, int base, int bot, CharSequence t, int a, int b, boolean f, Layout l) { int o = p.getColor(); p.setColor(c); k.drawRect(x, top, x + d * s, bot, p); p.setColor(o); } }

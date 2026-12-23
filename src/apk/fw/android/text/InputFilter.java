@@ -1,0 +1,3 @@
+package android.text;
+
+public interface InputFilter { CharSequence filter(CharSequence s, int a, int b, Spanned d, int x, int y); class AllCaps implements InputFilter { public AllCaps() { } public AllCaps(java.util.Locale l) { } public CharSequence filter(CharSequence s, int a, int b, Spanned d, int x, int y) { String t = s.toString().substring(a, b), u = t.toUpperCase(); return t.equals(u) ? null : u; } } class LengthFilter implements InputFilter { private final int m; public LengthFilter(int m) { this.m = m; } public int getMax() { return m; } public CharSequence filter(CharSequence s, int a, int b, Spanned d, int x, int y) { int k = m - (d.length() - (y - x)); return k <= 0 ? "" : k >= b - a ? null : s.subSequence(a, a + k); } } }

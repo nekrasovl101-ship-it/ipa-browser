@@ -1,0 +1,5 @@
+package java.util.logging;
+
+import java.util.*; import java.util.function.Supplier;
+
+public abstract class Handler { private Level l = Level.ALL; private Filter f; private Formatter m; private ErrorManager e = new ErrorManager(); private String enc; protected Handler() { } public abstract void publish(LogRecord r); public abstract void flush(); public abstract void close() throws SecurityException; public void setFormatter(Formatter x) { m = Objects.requireNonNull(x); } public Formatter getFormatter() { return m; } public void setEncoding(String s) throws java.io.UnsupportedEncodingException { enc = s; } public String getEncoding() { return enc; } public void setFilter(Filter x) { f = x; } public Filter getFilter() { return f; } public void setErrorManager(ErrorManager x) { e = x; } public ErrorManager getErrorManager() { return e; } protected void reportError(String s, Exception x, int c) { e.error(s, x, c); } public void setLevel(Level x) { l = x; } public Level getLevel() { return l; } public boolean isLoggable(LogRecord r) { return r != null && r.getLevel().intValue() >= l.intValue() && l != Level.OFF && (f == null || f.isLoggable(r)); } }

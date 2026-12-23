@@ -1,0 +1,3 @@
+package android.app;
+import android.content.Intent; import android.os.*;
+public abstract class IntentService extends Service { private final String n; private Handler h; private HandlerThread t; public IntentService(String n) { this.n = n; } public void setIntentRedelivery(boolean b) { } public void onCreate() { super.onCreate(); t = new HandlerThread("IntentService[" + n + "]"); t.start(); h = new Handler(t.getLooper()); } public void onStart(Intent i, int id) { h.post(() -> { onHandleIntent(i); stopSelf(id); }); } public int onStartCommand(Intent i, int f, int id) { onStart(i, id); return 2; } public void onDestroy() { t.quit(); } public IBinder onBind(Intent i) { return null; } protected abstract void onHandleIntent(Intent i); }

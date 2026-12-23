@@ -1,0 +1,3 @@
+package android.text.method;
+import android.text.*; import android.view.KeyEvent; import android.view.View;
+public abstract class NumberKeyListener extends BaseKeyListener implements InputFilter { public NumberKeyListener() { } protected abstract char[] getAcceptedChars(); protected static boolean ok(char[] a, char c) { for (char x : a) if (x == c) return true; return false; } public CharSequence filter(CharSequence s, int a, int b, Spanned d, int e, int f) { char[] k = getAcceptedChars(); StringBuilder r = new StringBuilder(); boolean bad = false; for (int i = a; i < b; i++) if (ok(k, s.charAt(i))) r.append(s.charAt(i)); else bad = true; return bad ? r.toString() : null; } }

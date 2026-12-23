@@ -1,0 +1,3 @@
+package android.text;
+
+public interface Editable extends CharSequence, GetChars, Spannable, Appendable { Editable replace(int a, int b, CharSequence s, int c, int d); Editable replace(int a, int b, CharSequence s); Editable insert(int w, CharSequence s, int a, int b); Editable insert(int w, CharSequence s); Editable delete(int a, int b); Editable append(CharSequence s); Editable append(CharSequence s, int a, int b); Editable append(char c); void clear(); void clearSpans(); void setFilters(InputFilter[] f); InputFilter[] getFilters(); class Factory { private static final Factory F = new Factory(); public Factory() { } public static Factory getInstance() { return F; } public Editable newEditable(CharSequence s) { return new SpannableStringBuilder(s); } } }

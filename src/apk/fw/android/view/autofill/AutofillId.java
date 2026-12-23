@@ -1,0 +1,3 @@
+package android.view.autofill;
+
+public final class AutofillId implements android.os.Parcelable { private final int i, v; public AutofillId(int i) { this(i, -1); } private AutofillId(int i, int v) { this.i = i; this.v = v; } public static AutofillId create(android.view.View w, int v) { return new AutofillId(w.getAutofillId().i, v); } public int hashCode() { return 31 * i + v; } public boolean equals(Object o) { return o instanceof AutofillId && ((AutofillId) o).i == i && ((AutofillId) o).v == v; } public String toString() { return i + ":" + v; } public int describeContents() { return 0; } public void writeToParcel(android.os.Parcel p, int f) { p.writeInt(i); } }

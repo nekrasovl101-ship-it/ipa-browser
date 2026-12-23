@@ -1,0 +1,3 @@
+package android.os;
+
+public class StatFs { public StatFs(String p) { } public void restat(String p) { } public int getBlockSize() { return 4096; } public long getBlockSizeLong() { return 4096; } public int getBlockCount() { return 16 << 20; } public long getBlockCountLong() { return 16 << 20; } public int getFreeBlocks() { return 8 << 20; } public long getFreeBlocksLong() { return 8 << 20; } public int getAvailableBlocks() { return 8 << 20; } public long getAvailableBlocksLong() { return 8 << 20; } public long getFreeBytes() { return 32L << 30; } public long getAvailableBytes() { return 32L << 30; } public long getTotalBytes() { return 64L << 30; } }

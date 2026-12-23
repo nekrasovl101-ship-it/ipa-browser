@@ -1,0 +1,3 @@
+package android.graphics.drawable.shapes;
+import android.graphics.*;
+public abstract class Shape implements Cloneable { private float w, h; public Shape() { } public final float getWidth() { return w; } public final float getHeight() { return h; } public abstract void draw(Canvas c, Paint p); public final void resize(float a, float b) { if (a < 0) a = 0; if (b < 0) b = 0; if (w != a || h != b) { w = a; h = b; onResize(a, b); } } public boolean hasAlpha() { return true; } protected void onResize(float a, float b) { } public void getOutline(Outline o) { } public Shape clone() throws CloneNotSupportedException { return (Shape) super.clone(); } }

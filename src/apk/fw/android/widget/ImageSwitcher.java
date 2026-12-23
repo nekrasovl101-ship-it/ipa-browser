@@ -1,0 +1,3 @@
+package android.widget;
+import android.content.Context; import android.util.AttributeSet; import android.graphics.drawable.Drawable;
+public class ImageSwitcher extends ViewSwitcher { public ImageSwitcher(Context c) { super(c); } public ImageSwitcher(Context c, AttributeSet a) { super(c, a); } public void setImageResource(int r) { ((ImageView) getNextView()).setImageResource(r); showNext(); } public void setImageDrawable(Drawable d) { ((ImageView) getNextView()).setImageDrawable(d); showNext(); } public void setImageURI(android.net.Uri u) { ((ImageView) getNextView()).setImageURI(u); showNext(); } }

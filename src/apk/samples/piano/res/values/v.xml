@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app">Пианино</string><string name="song">Мелодия</string><string name="stop">Стоп</string><color name="main">#6A3D2B</color>
+<style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:colorPrimary">@color/main</item><item name="android:colorAccent">@color/main</item><item name="android:statusBarColor">@color/main</item></style></resources>

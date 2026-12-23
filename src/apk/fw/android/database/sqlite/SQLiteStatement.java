@@ -1,0 +1,3 @@
+package android.database.sqlite;
+
+public final class SQLiteStatement extends SQLiteProgram { SQLiteStatement(SQLiteDatabase d, String s) { super(d, s); } public void execute() { db.x(sql, a); } public int executeUpdateDelete() { return SQLiteDatabase.changed(db.x(sql, a)); } public long executeInsert() { return SQLiteDatabase.inserted(db.x(sql, a), db.h); } private Object one() { Object r = db.x(sql, a); if (SQLiteDatabase.count(r) == 0) throw new SQLiteDoneException("query done"); return r; } public long simpleQueryForLong() { return SQLiteDatabase.lng(one(), 0, 0); } public String simpleQueryForString() { return SQLiteDatabase.str(one(), 0, 0); } }

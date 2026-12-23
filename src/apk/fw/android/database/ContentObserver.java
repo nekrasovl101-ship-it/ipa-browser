@@ -1,0 +1,3 @@
+package android.database;
+import android.net.Uri; import android.os.Handler; import java.util.*;
+public abstract class ContentObserver { private final Handler h; public ContentObserver(Handler h) { this.h = h; } public boolean deliverSelfNotifications() { return false; } public void onChange(boolean s) { } public void onChange(boolean s, Uri u) { onChange(s); } public void onChange(boolean s, Uri u, int f) { onChange(s, u); } public void onChange(boolean s, Collection<Uri> l, int f) { for (Uri u : l) onChange(s, u, f); } public final void dispatchChange(boolean s) { dispatchChange(s, null); } public final void dispatchChange(boolean s, Uri u) { if (h == null) onChange(s, u, 0); else h.post(() -> onChange(s, u, 0)); } }

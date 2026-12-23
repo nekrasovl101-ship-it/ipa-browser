@@ -1,0 +1,6 @@
+package java.net;
+
+import java.io.*;
+
+/** A page cannot listen for connections. */
+public class ServerSocket implements Closeable { private boolean c; public ServerSocket() { } public ServerSocket(int p) throws IOException { this(p, 50, null); } public ServerSocket(int p, int b) throws IOException { this(p, b, null); } public ServerSocket(int p, int b, InetAddress a) throws IOException { throw new BindException("Listening is not possible in the browser"); } public void bind(SocketAddress a) throws IOException { throw new BindException("Listening is not possible in the browser"); } public void bind(SocketAddress a, int b) throws IOException { bind(a); } public InetAddress getInetAddress() { return null; } public int getLocalPort() { return -1; } public SocketAddress getLocalSocketAddress() { return null; } public Socket accept() throws IOException { throw new SocketException("Socket is not bound yet"); } public void close() { c = true; } public boolean isBound() { return false; } public boolean isClosed() { return c; } public void setSoTimeout(int t) { } public int getSoTimeout() { return 0; } public void setReuseAddress(boolean b) { } public boolean getReuseAddress() { return true; } public void setReceiveBufferSize(int n) { } public int getReceiveBufferSize() { return 65536; } }

@@ -1,0 +1,3 @@
+package java.lang.ref;
+/** References are strong here: the browser decides when memory is freed. */
+public abstract class Reference<T> { private T r; volatile ReferenceQueue<? super T> queue; @SuppressWarnings("rawtypes") volatile Reference next; Reference(T r) { this(r, null); } Reference(T r, ReferenceQueue<? super T> q) { this.r = r; queue = q == null ? ReferenceQueue.NULL : q; } public T get() { return r; } public final boolean refersTo(T o) { return r == o; } public void clear() { r = null; } public boolean isEnqueued() { return false; } public boolean enqueue() { r = null; return queue.enqueue(this); } public static void reachabilityFence(Object o) { } T getInactive() { return r; } void clearInactiveFinalReference() { r = null; } }

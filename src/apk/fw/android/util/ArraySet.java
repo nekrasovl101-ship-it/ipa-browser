@@ -1,0 +1,3 @@
+package android.util;
+import java.util.*;
+public final class ArraySet<E> extends LinkedHashSet<E> { public ArraySet() { } public ArraySet(int c) { } public ArraySet(ArraySet<E> s) { super(s); } public ArraySet(Collection<? extends E> s) { if (s != null) addAll(s); } public E valueAt(int i) { Iterator<E> t = iterator(); while (i-- > 0) t.next(); return t.next(); } public E removeAt(int i) { E e = valueAt(i); remove(e); return e; } public int indexOf(Object k) { int i = 0; for (E x : this) { if (Objects.equals(x, k)) return i; i++; } return -1; } public void addAll(ArraySet<? extends E> s) { super.addAll(s); } public void ensureCapacity(int n) { } }

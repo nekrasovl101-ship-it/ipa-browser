@@ -1,0 +1,3 @@
+package android.graphics;
+
+public class RadialGradient extends Shader { public RadialGradient(float x, float y, float r, int[] cs, float[] ps, TileMode t) { kind = 2; g = new float[] { x, y, r }; this.cs = cs.clone(); this.ps = even(cs, ps); tx = t.ordinal(); } public RadialGradient(float x, float y, float r, long[] cs, float[] ps, TileMode t) { this(x, y, r, ints(cs), ps, t); } public RadialGradient(float x, float y, float r, int a, int b, TileMode t) { this(x, y, r, new int[] { a, b }, null, t); } public RadialGradient(float x, float y, float r0, float x1, float y1, float r, long[] cs, float[] ps, TileMode t) { this(x1, y1, r, ints(cs), ps, t); } }

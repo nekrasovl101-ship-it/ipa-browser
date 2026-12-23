@@ -1,0 +1,3 @@
+package android.preference;
+import android.content.*;
+public class PreferenceManager { public static final String KEY_HAS_SET_DEFAULT_VALUES = "_has_set_default_values", METADATA_KEY_PREFERENCES = "android.preference"; public static SharedPreferences getDefaultSharedPreferences(Context c) { return c.getSharedPreferences(getDefaultSharedPreferencesName(c), 0); } public static String getDefaultSharedPreferencesName(Context c) { return c.getPackageName() + "_preferences"; } public static void setDefaultValues(Context c, int id, boolean again) { } public static void setDefaultValues(Context c, String n, int m, int id, boolean again) { } }

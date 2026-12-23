@@ -1,0 +1,3 @@
+package android.text.method;
+import android.view.View; import android.graphics.Rect;
+public class PasswordTransformationMethod implements TransformationMethod { private static PasswordTransformationMethod i; public PasswordTransformationMethod() { } public static PasswordTransformationMethod getInstance() { return i == null ? i = new PasswordTransformationMethod() : i; } public CharSequence getTransformation(CharSequence s, View v) { char[] c = new char[s.length()]; java.util.Arrays.fill(c, '•'); return new String(c); } public void onFocusChanged(View v, CharSequence s, boolean f, int d, Rect r) { } }

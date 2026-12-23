@@ -1,0 +1,3 @@
+package android.database;
+import android.net.Uri; import java.util.ArrayList;
+public class ContentObservable extends Observable<ContentObserver> { public void registerObserver(ContentObserver o) { super.registerObserver(o); } public void dispatchChange(boolean s) { for (ContentObserver o : new ArrayList<>(mObservers)) if (!s || o.deliverSelfNotifications()) o.dispatchChange(s, null); } public void dispatchChange(boolean s, Uri u) { for (ContentObserver o : new ArrayList<>(mObservers)) if (!s || o.deliverSelfNotifications()) o.dispatchChange(s, u); } public void notifyChange(boolean s) { for (ContentObserver o : new ArrayList<>(mObservers)) o.onChange(s, null); } }

@@ -1,0 +1,3 @@
+package android.app;
+
+public class UiModeManager { UiModeManager() { } public int getCurrentModeType() { return 1; } public int getNightMode() { return 1; } public void setNightMode(int m) { } public void setApplicationNightMode(int m) { } public void enableCarMode(int f) { } public void disableCarMode(int f) { } public float getContrast() { return 0; } public void addContrastChangeListener(java.util.concurrent.Executor e, ContrastChangeListener l) { } public void removeContrastChangeListener(ContrastChangeListener l) { } public interface ContrastChangeListener { void onContrastChanged(float c); } }

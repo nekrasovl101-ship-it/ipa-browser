@@ -1,0 +1,3 @@
+package android.os;
+
+public final class PersistableBundle extends BaseBundle implements Cloneable, Parcelable { public static final PersistableBundle EMPTY = new PersistableBundle(); public PersistableBundle() { } public PersistableBundle(int c) { } public PersistableBundle(PersistableBundle b) { m.putAll(b.m); } public Object clone() { return new PersistableBundle(this); } public void putPersistableBundle(String k, PersistableBundle b) { m.put(k, b); } public PersistableBundle getPersistableBundle(String k) { return g(k, PersistableBundle.class, null); } public int describeContents() { return 0; } public void writeToParcel(Parcel p, int f) { p.writeValue(this); } }

@@ -1,0 +1,3 @@
+package android.animation;
+
+public class ArgbEvaluator implements TypeEvaluator { private static final ArgbEvaluator I = new ArgbEvaluator(); public ArgbEvaluator() { } public static ArgbEvaluator getInstance() { return I; } public Object evaluate(float f, Object x, Object y) { int a = (Integer) x, b = (Integer) y, r = 0; r |= Math.round((a >>> 24) + f * ((b >>> 24) - (a >>> 24))) << 24; for (int s = 0; s <= 16; s += 8) { double p = Math.pow((a >> s & 255) / 255.0, 2.2), q = Math.pow((b >> s & 255) / 255.0, 2.2); r |= Math.max(0, Math.min(255, (int) Math.round(Math.pow(p + f * (q - p), 1 / 2.2) * 255))) << s; } return r; } }

@@ -1,0 +1,3 @@
+package android.widget;
+import android.content.Context; import android.util.AttributeSet; import android.view.View;
+public class ViewSwitcher extends ViewAnimator { public interface ViewFactory { View makeView(); } public ViewSwitcher(Context c) { super(c); } public ViewSwitcher(Context c, AttributeSet a) { super(c, a); } public View getNextView() { return getChildAt(w == 0 ? 1 : 0); } public void setFactory(ViewFactory f) { for (int i = 0; i < 2; i++) { View v = f.makeView(); FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) v.getLayoutParams(); addView(v, p == null ? new LayoutParams(-1, -2) : p); } } public void reset() { firstT = true; } }

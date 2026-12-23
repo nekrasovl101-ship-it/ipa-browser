@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IPA в браузере</title>
+<title>IPA и APK в браузере</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='8' y='2' width='16' height='28' rx='4' fill='%23222'/><rect x='10' y='6' width='12' height='18' fill='%236aa5d8'/></svg>">
 <link rel="stylesheet" href="ui/style.css">
 </head>
@@ -17,34 +17,38 @@
         <div class="home" id="home">
           <div class="wall" id="wall"></div><div class="bar"><span>Wi-Fi</span><b id="clock"></b><i></i></div>
           <div class="icons" id="icons"></div>
-          <div class="empty" id="empty"><p>Здесь пока нет приложений.</p><p>Нажмите «Установить IPA» или перетащите файл .ipa на страницу.</p></div>
+          <div class="empty" id="empty"><p>Здесь пока нет приложений.</p><p><span id="emptyt">Нажмите «Установить IPA» или перетащите файл .ipa на страницу.</span></p></div>
         </div>
         <div class="walls" id="walls" hidden></div>
         <div class="run" id="run" hidden></div>
         <div class="splash" id="splash" hidden><img alt=""><b></b><span></span></div>
         <div class="kb" id="kb" hidden></div>
+        <div class="note" id="note" role="status" hidden><b></b><span></span></div>
         <div class="pickos" id="pickos" hidden>
-          <h2>Какую систему запустить?</h2>
+          <h2 id="pickh">Что запускать?</h2>
+          <button data-os="ipa"><i aria-hidden="true"></i><span><b>IPA — iPhone</b>Приложения для iPhone, iOS 2–27</span></button>
+          <button data-os="and"><i aria-hidden="true"></i><span><b>APK — Android</b>Приложения для Android на Java и Kotlin. Пробный режим</span></button>
           <button data-os="old"><i aria-hidden="true"></i><span><b>Старые iOS</b>Версии 2–6: объёмные кнопки, игры и программы 2008–2013 годов</span></button>
-          <button data-os="new"><i aria-hidden="true"></i><span><b>Новые iOS</b>Версии 7–18: современный вид и 64-битные приложения (ARM64). Пробный режим</span></button>
-          <p>Приложения общие, систему можно сменить в любой момент.</p>
+          <button data-os="new"><i aria-hidden="true"></i><span><b>Новые iOS</b>Версии 7–27: современный вид и 64-битные приложения (ARM64). Пробный режим</span></button>
+          <p id="pickp">Выбор можно сменить в любой момент.</p>
+          <button class="plain" id="pickb">Назад</button>
         </div>
       </div>
       <button class="homebtn" id="homebtn" aria-label="Кнопка «Домой»"><i></i></button>
     </div>
   </section>
   <aside>
-    <h1>IPA в браузере</h1>
-    <p class="lead">Приложения для iPhone запускаются прямо на этой странице. Файлы никуда не отправляются.</p>
+    <h1>IPA и APK в браузере</h1>
+    <p class="lead">Приложения для iPhone и Android запускаются прямо на этой странице. Файлы никуда не отправляются.</p>
     <button class="primary" id="install">Установить IPA</button>
-    <input type="file" id="file" accept=".ipa,application/octet-stream,application/zip" multiple hidden>
+    <input type="file" id="file" accept=".ipa,.apk,.xapk,.apks,.apkm,application/octet-stream,application/zip" multiple hidden>
     <div class="row links"><button class="link" id="samples">Установить примеры</button><button class="link" id="wallb">Обои</button><button class="link" id="chos">Сменить систему</button></div>
     <input type="file" id="wfile" accept="image/*" hidden>
     <div class="msg" id="msg" role="status" hidden></div>
     <div class="card" id="card" hidden>
       <h2 id="cname"></h2>
       <dl><dt>Идентификатор</dt><dd id="cid"></dd><dt>Версия</dt><dd id="cver"></dd><dt>Требует</dt><dd id="cmin"></dd><dt>Код</dt><dd id="carch"></dd></dl>
-      <label>Запускать как
+      <label id="ciosl">Запускать как
         <select id="cios"></select></label>
       <div class="row"><button id="copen">Открыть</button><button id="cwipe">Стереть данные</button><button id="cdel" class="danger">Удалить</button></div>
     </div>

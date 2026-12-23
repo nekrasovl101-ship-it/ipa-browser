@@ -1,0 +1,6 @@
+package javax.crypto;
+
+import java.security.*; import sun.security.jca.GetInstance;
+
+/** Every provider here is trusted and nothing is restricted. */
+final class JceSecurity { private static final CryptoPermissions P = new CryptoPermissions(); static { P.add(CryptoAllPermission.INSTANCE); } static final SecureRandom RANDOM = new SecureRandom(); private JceSecurity() { } static GetInstance.Instance getInstance(String t, Class<?> c, String a, String p) throws NoSuchAlgorithmException, NoSuchProviderException { return GetInstance.getInstance(t, c, a, p); } static GetInstance.Instance getInstance(String t, Class<?> c, String a, Provider p) throws NoSuchAlgorithmException { return GetInstance.getInstance(t, c, a, p); } static GetInstance.Instance getInstance(String t, Class<?> c, String a) throws NoSuchAlgorithmException { return GetInstance.getInstance(t, c, a); } static Exception getVerificationResult(Provider p) { return null; } static boolean canUseProvider(Provider p) { return true; } static java.net.URL getCodeBase(Class<?> c) { return null; } static CryptoPermissions getDefaultPolicy() { return P; } static CryptoPermissions getExemptPolicy() { return new CryptoPermissions(); } static boolean isRestricted() { return false; } }
