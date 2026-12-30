@@ -80,7 +80,7 @@ export const retain = o => { if (o && o instanceof Obj) { if (o.nat) { nat.retai
 export const custom = (o, n) => { const m = o.c.find(sel(n)); return m && !m.js; };
 export function release(o) {
   if (!(o instanceof Obj) || o.dead) return; if (o.nat) { if (o.rc && !--o.rc) nats.delete(o.p); nat.release(o.p); return; }
-  if (--o.rc > 0) return; o.dead = 1; if (o.weak) for (const a of o.weak) if (rp(a) === o.p) wp(a, 0);
+  if (--o.rc > 0) return; o.dead = 1; if (o.obsd) hooks.unobserve(o); if (o.weak) for (const a of o.weak) if (rp(a) === o.p) wp(a, 0);
   if (o.blk) { if (o.blk === blkM) { const P = Sy.PS, d = rp(o.p + 8 + 2 * P); if (r32(o.p + P) & (1 << 25)) callRaw(rp(d + 3 * P), [o.p]); objs.delete(o.p); free(o.p); } return; }
   send(o, 'dealloc');
 }
@@ -94,7 +94,7 @@ function destroy(s) { // host -dealloc
   s.dead = 1; s.ondealloc && s.ondealloc();
   if (s.c.dtors === undefined) { s.c.dtors = []; for (let k = s.c; k; k = k.sup) if (k.cxx) s.c.dtors.push(k.cxx); } for (const d of s.c.dtors) callRaw(d, [s.p, 0]);
   if (s.kept) for (const k of s.kept) { const v = s[k]; s[k] = null; release(v); }
-  if (s.a) for (const x of s.a) release(x); if (s.m instanceof Map) for (const [k, v] of s.m.values()) { release(k); release(v); }
+  if (Array.isArray(s.a)) for (const x of s.a) release(x); if (s.m instanceof Map) for (const [k, v] of s.m.values()) { release(k); release(v); }
   if (s.assoc) for (const v of s.assoc.values()) release(v); if (s.buf) free(s.buf);
   if (s.weak) for (const a of s.weak) if (rp(a) === s.p) wp(a, 0);
   objs.delete(s.p); free(s.p);
@@ -315,8 +315,10 @@ export function finishLate() { for (const a of [...late]) if (late.delete(a) && 
 const lateOne = a => { if (late.delete(a)) { callRaw(rp((rp(a + 32) & ~7) + 72), [a, 0]); return byAddr.get(a) || realize64(a, []); } return null; };
 const methods = (c, l) => { if (!l) return; const f = r32(l), n = r32(l + 4), rel = f & 0x80000000, es = f & 0xfffc; for (let i = 0, p = l + 8; i < n; i++, p += es) { const nm = rel ? rp(p + r32(p)) : rp(p), ty = rel ? p + 4 + r32(p + 4) : rp(p + 8), im = rel ? p + 8 + r32(p + 8) : rp(p + 16), s = canon(nm); c.m.set(s, { imp: im, types: cstr(ty), sel: s, name: selName(s) }); } };
 const plist = (c, l) => { if (l) for (let i = 0; i < r32(l); i++) c.protos.push(rp(l + 8 + i * 8)); }, prop = (c, l) => { if (l) for (let i = 0; i < r32(l + 4); i++) { const p = l + 8 + i * r32(l); c.props.set(cstr(rp(p)), p); } };
+// Apps that also support iOS 11 mark Swift classes in the old way (bit 0); the system changes the mark to bit 1 when it loads them
+const oldSwift = a => { const d = rp(a + 32); if ((d & 3) === 1 && !(r32(a + 40) & 1)) wp(a + 32, d ^ 3); };
 export function realize64(a, load) {
-  const P = 8; if (byAddr.has(a)) return byAddr.get(a); if (a < 0x1000 || a > 0x1f000000) throw new Error('Неверный адрес класса 0x' + (a >>> 0).toString(16) + ' после ' + [...byAddr.values()].pop().name + ' ' + (Sy.cpu.hostNames?.[a - 0x1f000000 >> 2] || '')); const ma = rp(a), sa = rp(a + P), ro = rp(a + 4 * P) & ~7, mro = rp(ma + 4 * P) & ~7, name = cstr(rp(ro + 24)); let sup = null; if (sa) { sup = byAddr.get(sa) || lateOne(sa) || realize64(sa, load); if (!sup) throw new Error('Не найден суперкласс для ' + name); }
+  const P = 8; if (byAddr.has(a)) return byAddr.get(a); if (a >= 0x1000 && a <= 0x1f000000) oldSwift(a); if (a < 0x1000 || a > 0x1f000000) throw new Error('Неверный адрес класса 0x' + (a >>> 0).toString(16) + ' после ' + [...byAddr.values()].pop().name + ' ' + (Sy.cpu.hostNames?.[a - 0x1f000000 >> 2] || '')); const ma = rp(a), sa = rp(a + P), ro = rp(a + 4 * P) & ~7, mro = rp(ma + 4 * P) & ~7, name = cstr(rp(ro + 24)); let sup = null; if (sa) { sup = byAddr.get(sa) || lateOne(sa) || realize64(sa, load); if (!sup) throw new Error('Не найден суперкласс для ' + name); }
   const meta = new Cls(name, sup ? sup.metaCls : null, ma, true), c = new Cls(name, sup, a, false); c.metaCls = meta; meta.inst = c; if (!sup) meta.sup = c;
   const st = r32(ro + 4), iv = rp(ro + 48), dl = Math.max(0, (sup ? sup.size : 0) - st) + 7 & -8; c.ivars = new Map(); if (iv) for (let i = 0; i < r32(iv + 4); i++) { const p = iv + 8 + i * r32(iv), o = rp(p); if (o) { if (dl) w32(o, r32(o) + dl); c.ivars.set(cstr(rp(p + P)), p); } }
   c.size = r32(ro + 8) + dl; methods(c, rp(ro + 32)); methods(meta, rp(mro + 32)); plist(c, rp(ro + 40)); prop(c, rp(ro + 64)); classes.set(name, c); const cx = c.m.get(sel('.cxx_destruct')); if (cx) c.cxx = cx.imp; load.push(c); return c;
@@ -328,7 +330,7 @@ function loadImage64(img) {
   for (const [k, s] of Object.entries(img.sects)) if (k.endsWith(',__objc_selrefs')) for (let i = 0; i < s.size; i += P) wp(s.addr + i, sel(cstr(rp(s.addr + i))));
   for (const p of list('__objc_protolist')) protos.set(cstr(rp(p + P)), p);
   const L = [...list('__objc_classlist')], load = [], todo = new Set(L);
-  const realize = a => { if (rp(a + 4 * P) & ~7 && r32(rp(a + 4 * P) & ~7) & 64 && !byAddr.has(a)) { late.add(a); return null; } return realize64(a, load); };
+  const realize = a => { oldSwift(a); if (rp(a + 4 * P) & ~7 && r32(rp(a + 4 * P) & ~7) & 64 && !byAddr.has(a)) { late.add(a); return null; } return realize64(a, load); };
   for (const a of L) realize(a); const cats = [];
   for (const p of [...list('__objc_catlist'), ...list('__objc_catlist2')]) { const c = byAddr.get(rp(p + P)); if (!c) continue; const keepM = CLUSTER.test(c.name) && c.host ? new Map(c.m) : null; methods(c, rp(p + 2 * P)); if (keepM) { flushC(c); for (const s of [...c.m.keys()]) { if (c.m.get(s) === keepM.get(s)) continue; let o = keepM.get(s), k = c.sup; while (!o && k && k.name !== 'NSObject') { o = k.m.get(s); k = k.sup; } if (o && o.js) keepM.has(s) ? c.m.set(s, o) : c.m.delete(s); } }
     const t = new Map(); methods({ m: t }, rp(p + 3 * P)); const ld = t.get(sel('load')); if (ld) { t.delete(sel('load')); cats.push([c, ld]); } for (const [s, m] of t) c.metaCls.m.set(s, m); plist(c, rp(p + 4 * P)); prop(c, rp(p + 5 * P)); }
@@ -363,3 +365,5 @@ const sigOf = m => { if (!m) return null; const s = mk('NSMethodSignature'); s.t
 function tail(s, a, x) { const m = clsRec(s).find(canon(a)); if (!m) return unknown(s, clsRec(s), selName(canon(a))); if (m.js) { const w = [...x]; return ptr(m.js(s, ...m.args.split('').map(t => t === 'o' ? get(w.shift() || 0) : w.shift() || 0))); } regs(ptr(s), canon(a), x[0] || 0, x[1] || 0); jmp(m.imp); cpu.raw = 1; return 0; }
 export const perform = (t, s, ...x) => { if (typeof s === 'string') s = sel(s); const m = clsRec(t)?.find(canon(s)); if (!m) return unknown(t, clsRec(t), selName(canon(s))); if (m.js) return m.js(t, ...x); const k = typed(m).slice(3); return callGuest(m.imp, ['n', 'n', ...x.map((_, i) => k[i] && k[i] !== 'v' ? k[i] : 'n')], [ptr(t), canon(s), ...x], typed(m)[0]); };
 export { canon, copyBlock };
+// Class by the name an app may use: Swift classes are registered mangled (_TtC5Sileo4Name) but asked for as Sileo.Name
+export const byName = n => { const c = classes.get(n); if (c || !n || !n.includes('.')) return c || null; const w = n.split('.'); return classes.get('_Tt' + 'C'.repeat(w.length - 1) + w.map(x => new TextEncoder().encode(x).length + x).join('')) || null; };

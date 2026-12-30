@@ -46,7 +46,9 @@ export function malloc(n) {
   sizes.set(a, n); return a;
 }
 export const msize = a => sizes.get(a) || 0;
+export const watched = new Set();   // addresses somebody must hear about when they are freed
 export function free(a) {
+  if (watched.size && watched.delete(a)) hooks.freed?.(a);
   let n = sizes.get(a); if (!n) return; sizes.delete(a);
   if (n <= BIG) { let l = freeLists.get(n); if (!l) freeLists.set(n, l = []); l.push(a); return; }
   const r = spans.get(a + n); if (r) { dropSpan(a + n, r); n += r; } const p = ends.get(a); if (p !== undefined) { const k = spans.get(p); dropSpan(p, k); a = p; n += k; }
@@ -187,7 +189,7 @@ function call64(fn, types, args, rt) {
   const tmp = []; let dst = 0; if (REF[rt]) tmp.push(dst = malloc(128));
   try {
     return raw64(fn, sp => {
-      let g = 0, v = 0; const int = (l, h) => { if (g < 8) { XI[2 * g] = l; XI[2 * g++ + 1] = h; } else { w32(sp, l); w32(sp + 4, h); sp += 8; } }, num = x => { x = x | 0; x === NF ? int(-1, NF) : int(x, hiw(x)); }, fl = (x, d) => { if (v < 8) { if (d) VD[2 * v++] = x; else VF[4 * v++] = x; } else { d ? wd(sp, x) : wf(sp, x); sp += 8; } };
+      let g = 0, v = 0; const int = (l, h) => { if (g < 8) { XI[2 * g] = l; XI[2 * g++ + 1] = h; } else { w32(sp, l); w32(sp + 4, h); sp += 8; } }, num = x => { if (typeof x === 'bigint') { x = BigInt.asIntN(64, x); return int(Number(BigInt.asIntN(32, x)), Number(x >> 32n)); } x = x | 0; x === NF ? int(-1, NF) : int(x, hiw(x)); }, fl = (x, d) => { if (v < 8) { if (d) VD[2 * v++] = x; else VF[4 * v++] = x; } else { d ? wd(sp, x) : wf(sp, x); sp += 8; } };
       args.forEach((x, i) => { const t = types[i] || 'n'; switch (t) {
         case 'f': fl(x, 0); break; case 'd': fl(+x, 1); break; case 'P': case 'R': if (v + HFA[t] > 8) v = 8; for (let k = 0; k < HFA[t]; k++) fl(x[k], 1); break; case 'N': if (g > 6) g = 8; num(x[0]); num(x[1]); break;
         case 'A': case 'T': { const p = malloc(128); tmp.push(p); write64(t, p, x); num(p); break; } case 'l': case 'L': { const b = BigInt.asIntN(64, BigInt(x)); int(Number(BigInt.asIntN(32, b)), Number(b >> 32n)); break; } case 'b': int(+x | 0, 0); break; case 'i': int(x = typeof x === 'object' && x ? hooks.ptr(x) : x | 0, x >> 31); break; case 's': num(istr(x)); break;
@@ -236,7 +238,7 @@ export function spawn(fn, arg, done) {
 export function killThread(t) { t.dead = 1; }
 function slice64(t, n) {
   const save = ctx.slice(), sw = cpu.wait, prev = cur; ctx.set(t.ctx); cur = t; t.active = 1; t.wait = null; hooks.swap(prev, t); let fin = false;
-  try { for (;;) { try { fin = run64(n); break; } catch (e) { if (typeof e !== 'object' || !('obj' in e) || !hooks.unwind(e, 0)) throw e; } } } finally {
+  try { for (;;) { try { fin = run64(n); break; } catch (e) { if (typeof e !== 'object' || !('obj' in e) || !hooks.unwind(e, 0)) { if (cpu.snapE !== e) { cpu.snap = Array.from({ length: 32 }, (_, i) => XI[2 * i]); cpu.snapE = e; } throw e; } } } } finally {
     t.ctx.set(ctx); t.wait = cpu.wait; t.active = 0; const r = XI[0]; ctx.set(save); if (fin || t.dead) { hooks.drain(); t.ret = r; } cur = prev; hooks.swap(t, prev); cpu.wait = sw; }
   if (fin || t.dead) { t.dead = 1; threads.splice(threads.indexOf(t), 1); freeStacks.push(t.st); t.done && t.done(t.ret); }
 }

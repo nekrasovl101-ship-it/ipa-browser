@@ -1,5 +1,6 @@
-// Debian packages as used on jailbroken phones: ar archive -> control.tar.* + data.tar.* (gzip, lzma or plain).
-import { inflate } from './image.js'; import { parsePlist } from './plist.js';
+// Debian packages as used on jailbroken phones: ar archive -> control.tar.* + data.tar.* (gzip, lzma, xz, zstd, bzip2 or plain).
+import { inflate } from './image.js'; import { parsePlist } from './plist.js'; import { unxz, unzstd, bunzip2 } from './unpack.js';
+const inflateAny = b => b[0] === 0x28 && b[1] === 0xb5 ? unzstd(b) : b[0] === 0x42 && b[1] === 0x5a ? bunzip2(b) : unxz(b);
 const td = new TextDecoder(), s = (b, o, n) => { let e = o; while (e < o + n && b[e]) e++; return td.decode(b.subarray(o, e)); };
 export function gunzip(b) { let p = 10; const f = b[3]; if (f & 4) p += 2 + b[p] + b[p + 1] * 256; if (f & 8) while (b[p++]); if (f & 16) while (b[p++]); if (f & 2) p += 2; return inflate(b.subarray(p), Math.max(1024, new DataView(b.buffer, b.byteOffset + b.length - 4).getUint32(0, true) % 2 ** 28)); }
 export function unlzma(b) { // .lzma ("alone") container
@@ -18,12 +19,12 @@ export function unlzma(b) { // .lzma ("alone") container
   return out.subarray(0, o);
 }
 export function untar(b) { const o = []; let p = 0, long = ''; while (p + 512 <= b.length && b[p]) { let n = s(b, p, 100), sz = parseInt(s(b, p + 124, 12).trim() || '0', 8), t = String.fromCharCode(b[p + 156] || 48); const pre = s(b, p + 257, 5) === 'ustar' ? s(b, p + 345, 155) : ''; if (pre) n = pre + '/' + n; if (long) { n = long; long = ''; } const d = b.slice(p + 512, p + 512 + sz); if (t === 'L') long = s(d, 0, sz); else o.push({ name: '/' + n.replace(/^\.?\/+/, '').replace(/^\.$/, ''), dir: t === '5' || n.endsWith('/'), link: t === '2' ? s(b, p + 157, 100) : '', data: d }); p += 512 + (sz + 511 & ~511); } return o; }
-const unpack = (n, b) => { if (n.endsWith('.gz')) return untar(gunzip(b)); if (n.endsWith('.lzma')) return untar(unlzma(b)); if (n.endsWith('.tar')) return untar(b); throw new Error('Сжатие ' + n.split('.').pop() + ' не поддерживается, нужны gzip или lzma.'); };
+const unpack = (n, b) => { if (n.endsWith('.gz')) return untar(gunzip(b)); if (n.endsWith('.lzma')) return untar(unlzma(b)); if (n.endsWith('.tar')) return untar(b); if (/\.(xz|zst|bz2)$/.test(n)) return untar(inflateAny(b)); throw new Error('Сжатие ' + n.split('.').pop() + ' не поддерживается.'); };
 export function parseDeb(b) {
   if (s(b, 0, 7) !== '!<arch>') throw new Error('Это не пакет .deb.'); let p = 8, ctl = null, dat = null; while (p + 60 <= b.length) { const n = s(b, p, 16).trim().replace(/\/$/, ''), sz = parseInt(s(b, p + 48, 10)); const d = b.subarray(p + 60, p + 60 + sz); if (n.startsWith('control.tar')) ctl = unpack(n, d); else if (n.startsWith('data.tar')) dat = unpack(n, d); p += 60 + sz + (sz & 1); }
-  const c = ctl?.find(e => e.name === '/control'); if (!c || !dat) throw new Error('В пакете нет описания или файлов.'); const f = {}; let last; for (const l of td.decode(c.data).split('\n')) { if (/^\s/.test(l) && last) f[last] += '\n' + l.trim(); else { const i = l.indexOf(':'); if (i > 0) f[last = l.slice(0, i).toLowerCase()] = l.slice(i + 1).trim(); } }
+  const c = ctl?.find(e => e.name === '/control'); if (!c || !dat) throw new Error('В пакете нет описания или файлов.'); const f = {}, fields = []; let last; for (const l of td.decode(c.data).split('\n')) { if (/^\s+\S/.test(l) && fields.length) fields[fields.length - 1][1] += '\n' + l.trimEnd(); else { const i = l.indexOf(':'); if (i > 0) fields.push([l.slice(0, i), l.slice(i + 1).trim()]); } if (/^\s/.test(l) && last) f[last] += '\n' + l.trim(); else { const i = l.indexOf(':'); if (i > 0) f[last = l.slice(0, i).toLowerCase()] = l.slice(i + 1).trim(); } }
   const files = dat.filter(e => !e.dir && !e.link).map(e => [e.name.replace(/^\/private\/var\//, '/var/'), e.data]); for (const e of dat) if (e.link) { const t = e.link[0] === '/' ? e.link : e.name.replace(/[^/]*$/, '') + e.link, h = files.find(x => x[0] === t); if (h) files.push([e.name, h[1]]); }
-  return { id: f.package || 'unknown', name: f.name || f.package, ver: f.version || '', section: f.section || '', author: (f.author || f.maintainer || '').replace(/<.*/, '').trim(), desc: f.description || '', depends: f.depends || '', files, scripts: ctl.some(e => /^\/(postinst|preinst|prerm|postrm)$/.test(e.name)) };
+  return { fields, control: td.decode(c.data), id: f.package || 'unknown', name: f.name || f.package, ver: f.version || '', section: f.section || '', author: (f.author || f.maintainer || '').replace(/<.*/, '').trim(), desc: f.description || '', depends: f.depends || '', files, scripts: ctl.some(e => /^\/(postinst|preinst|prerm|postrm)$/.test(e.name)) };
 }
 // OpenStep-style property list, still common for substrate filters: { Filter = { Bundles = ( "a.b" ); }; }
 export function filterOf(b) {
